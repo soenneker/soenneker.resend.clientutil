@@ -16,18 +16,16 @@ namespace Soenneker.Resend.ClientUtil;
 public sealed class ResendClientUtil : IResendClientUtil
 {
     private readonly AsyncSingleton<ResendOpenApiClient> _client;
-    private readonly IResendHttpClient _httpClientUtil;
 
     public ResendClientUtil(IResendHttpClient httpClientUtil, IConfiguration _)
     {
-        _httpClientUtil = httpClientUtil;
-        _client = new AsyncSingleton<ResendOpenApiClient>(CreateClient);
+        _client = new AsyncSingleton<ResendOpenApiClient>(httpClientUtil, CreateClient);
     }
 
-    private async ValueTask<ResendOpenApiClient> CreateClient(CancellationToken token)
+    private static async ValueTask<ResendOpenApiClient> CreateClient(object state, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(token)
-                                                     .NoSync();
+        var httpClientUtil = (IResendHttpClient)state;
+        HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
         var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
         {
