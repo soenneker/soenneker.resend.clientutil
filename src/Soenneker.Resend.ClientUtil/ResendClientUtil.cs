@@ -15,6 +15,7 @@ namespace Soenneker.Resend.ClientUtil;
 /// <inheritdoc cref="IResendClientUtil" />
 public sealed class ResendClientUtil : IResendClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<ResendOpenApiClient> _client;
 
     public ResendClientUtil(IResendHttpClient httpClientUtil, IConfiguration _)
@@ -27,7 +28,7 @@ public sealed class ResendClientUtil : IResendClientUtil
         var httpClientUtil = (IResendHttpClient)state;
         HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+        var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
         {
             BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
         };
